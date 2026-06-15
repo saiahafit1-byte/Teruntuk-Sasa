@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spesial Untuk Sasa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #ffe3e3, #fbc7d4);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        /* Animasi Buket Bunga */
+        .bouquet {
+            font-size: 100px;
+            transition: transform 0.5s ease;
+            filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.1));
+        }
+
+        .container:hover .bouquet {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .instruction {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: #884a5e;
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Kotak Surat Cinta */
+        .love-letter {
+            opacity: 0;
+            transform: scale(0.8) translateY(50px);
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            width: 340px;
+            max-width: 90vw;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            border: 2px solid #ffb3c1;
+        }
+
+        /* Pengaturan teks agar muncul rapi */
+        .love-letter h2 {
+            color: #d90429;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            min-height: 2rem;
+        }
+
+        .love-letter p {
+            color: #4a4a4a;
+            line-height: 1.6;
+            font-size: 1.05rem;
+            text-align: left;
+            margin-bottom: 12px;
+            min-height: 1.5rem;
+        }
+
+        /* Efek kedipan kursor mengetik */
+        .typed-cursor {
+            opacity: 1;
+            animation: blink 0.7s infinite;
+            color: #d90429;
+        }
+
+        /* Class Aktif setelah diklik */
+        .container.open .bouquet {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        .container.open .instruction {
+            opacity: 0;
+        }
+
+        .container.open .love-letter {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Efek Hati Berjatuhan */
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            animation: fall linear forwards;
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="wrapper" onclick="openBouquet()">
+        <div class="bouquet" id="bouquetIcon">💐</div>
+        <p class="instruction" id="textHint">Klik buket bunganya untukmu, Sasa! ✨</p>
+
+        <!-- Kotak Surat (Teks diisi lewat JavaScript agar bisa ngetik satu-satu) -->
+        <div class="love-letter">
+            <h2 id="line1"></h2>
+            <p id="line2"></p>
+            <p id="line3"></p>
+            <p id="line4"></p>
+            <p id="line5" style="font-weight: bold; color: #d90429; text-align: center; margin-top: 15px;"></p>
+        </div>
+    </div>
+
+    <script>
+        // Daftar kalimat yang akan muncul berurutan
+        const cerita = [
+            { id: "line1", text: "Hai Sasa cantik... ❤️" },
+            { id: "line2", text: "Makasih ya dari kemarin udah mau mencoba memahami aku." },
+            { id: "line3", text: "Aku tau sikap aku bikin kamu bingung." },
+            { id: "line4", text: "Tetapi apapun itu aku tetep sayang kok sama kamu 💕💕" },
+            { id: "line5", text: "Semoga kita bisa bersama terus ya dalam suka maupun duka.. 🌸" }
+        ];
+
+        function openBouquet() {
+            const container = document.getElementById('wrapper');
+            
+            if(!container.classList.contains('open')) {
+                container.classList.add('open');
+                
+                // Mulai hujan hati
+                setInterval(createHeart, 300);
+                
+                // Mulai animasi mengetik kalimat pertama setelah surat terbuka
+                setTimeout(() => {
+                    mulaiKetik(0);
+                }, 600);
+            }
+        }
+
+        function mulaiKetik(index) {
+            if (index >= cerita.length) return; // Selesai jika semua kalimat sudah diketik
+
+            const data = cerita[index];
+            const elemen = document.getElementById(data.id);
+            let teksSekarang = "";
+            let i = 0;
+
+            // Tambahkan kursor mengetik (_)
+            elemen.innerHTML = '<span class="typed-cursor">|</span>';
+
+            const intervalKetik = setInterval(() => {
+                if (i < data.text.length) {
+                    teksSekarang += data.text.charAt(i);
+                    // Update teks + pertahankan kursor di ujung
+                    elemen.innerHTML = teksSekarang + '<span class="typed-cursor">|</span>';
+                    i++;
+                } else {
+                    clearInterval(intervalKetik);
+                    // Hapus kursor jika baris ini sudah selesai diketik
+                    elemen.innerHTML = teksSekarang; 
+                    
+                    // Lanjut ketik baris berikutnya dengan sedikit jeda waktu (500ms)
+                    setTimeout(() => {
+                        mulaiKetik(index + 1);
+                    }, 500);
+                }
+            }, 50); // Kecepatan mengetik per karakter (milidetik)
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            const heartTypes = ['❤️', '💖', '💝', '✨', '💕'];
+            heart.innerText = heartTypes[Math.floor(Math.random() * heartTypes.length)];
+            
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 2 + 3 + "s"; 
+            
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+
